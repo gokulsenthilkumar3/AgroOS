@@ -12,42 +12,74 @@
 # Error details
 
 ```
-Error: expect(page).toHaveURL(expected) failed
-
-Expected pattern: /dashboard/
-Received string:  "http://127.0.0.1:3000/login"
-Timeout: 5000ms
-
-Call log:
-  - Expect "toHaveURL" with timeout 5000ms
-    13 × locator resolved to <html lang="en" data-scroll-behavior="smooth">…</html>
-       - unexpected value "http://127.0.0.1:3000/login"
-
+Error: browserContext.close: spawn EPERM
 ```
+
+# Page snapshot
 
 ```yaml
-- main:
-  - paragraph: AGROOS / CONNECTED AGRICULTURE
-  - heading "Grow, buy, and plan with clarity." [level=1]
-  - paragraph: One calm workspace for farms, customers, produce, and trusted agricultural information.
-  - button "Enter as farm manager"
-  - button "Enter as customer"
-  - paragraph: "Demo access only. Farm manager: Anika Sharma · Customer: Riya Kapoor."
-- alert
-```
-
-# Test source
-
-```ts
-  1  | import { test,expect } from "@playwright/test";
-  2  | test.beforeEach(async({page,context,baseURL})=>{const url=new URL(baseURL!);await context.addCookies([{name:"agroos_demo_session",value:"demo-farm-manager",domain:url.hostname,path:"/",httpOnly:true,sameSite:"Lax"}]);await page.goto("/dashboard");await expect(page).toHaveURL(/dashboard/)});
-  3  | test("navigation and command palette work",async({page})=>{await page.goto("/dashboard/crops");await expect(page.getByRole("heading",{name:"From planting to harvest"})).toBeVisible();await page.keyboard.press("Control+k");await expect(page.getByRole("dialog",{name:"Command palette"})).toBeVisible();await page.getByPlaceholder("Jump to a workspace…").fill("Weather");await page.getByRole("dialog",{name:"Command palette"}).getByRole("button",{name:/Weather/}).click();await expect(page).toHaveURL(/weather/,{timeout:30_000})});
-  4  | test("module records complete CRUD lifecycle",async({page},testInfo)=>{const title=`QA rain plan ${testInfo.project.name}`,updated=`${title} updated`;await page.goto("/dashboard/modules/weather");await page.getByRole("button",{name:"Add record"}).first().click();await page.getByRole("textbox",{name:"Title"}).fill(title);await page.getByRole("textbox",{name:"Details"}).fill("Check rain window before irrigation.");await page.getByRole("button",{name:"Save record"}).click();await expect(page.getByText(title,{exact:true})).toBeVisible();await page.getByRole("button",{name:`Edit ${title}`}).click();await page.getByRole("textbox",{name:"Title"}).fill(updated);await page.getByRole("button",{name:"Save record"}).click();await expect(page.getByText(updated,{exact:true})).toBeVisible();page.once("dialog",dialog=>dialog.accept());await page.getByRole("button",{name:`Archive ${updated}`}).click();await expect(page.getByText(updated,{exact:true})).toBeHidden()});
-  5  | test("marketplace search and cart work",async({page})=>{await page.goto("/dashboard/marketplace");await page.getByLabel("Search marketplace").fill("honey");const product=page.getByRole("article").filter({has:page.getByRole("heading",{name:"Raw forest honey"})});await expect(product).toBeVisible();await product.getByRole("button",{name:"Add",exact:true}).click();await expect(page.getByRole("button",{name:/Cart · 1/})).toBeVisible()});
-  6  | test("all primary workspaces render without server errors",async({page})=>{test.setTimeout(120_000);const routes=["/dashboard","/dashboard/modules","/dashboard/farming","/dashboard/farms","/dashboard/crops","/dashboard/intelligence","/dashboard/analytics","/dashboard/telemetry","/dashboard/weather","/dashboard/marketplace","/dashboard/cold-chain","/dashboard/finance","/dashboard/market","/dashboard/news","/dashboard/community","/dashboard/admin","/dashboard/settings"];for(const route of routes){const response=await page.goto(route,{waitUntil:"domcontentloaded"});expect(response?.status(),`${route} should render`).toBeLessThan(400);await expect(page.locator("main.content")).toBeVisible()}});
-> 7  | test("customer login is isolated from administration",async({page,context})=>{await context.clearCookies();await page.goto("/login");await page.getByRole("button",{name:"Enter as customer"}).click();await expect(page).toHaveURL(/dashboard/);await page.goto("/dashboard/admin");await expect(page).toHaveURL(/\/dashboard$/);await expect(page.getByRole("link",{name:"Administration"})).toHaveCount(0)});
-     |                                                                                                                                                                                                                           ^ Error: expect(page).toHaveURL(expected) failed
-  8  | test("authenticated exports and data APIs respond",async({page})=>{for(const path of ["/api/v1/weather","/api/v1/news","/api/v1/finance","/api/v1/market-prices","/api/v1/export?type=dashboard"]){const response=await page.request.get(path);expect(response.status(),path).toBe(200)}});
-  9  | test("dashboard assets load under the content security policy",async({page})=>{const failures:string[]=[];page.on("requestfailed",request=>failures.push(`${request.failure()?.errorText}: ${request.url()}`));page.on("response",response=>{if(response.url().includes("/_next/")&&response.status()>=400)failures.push(`${response.status()}: ${response.url()}`)});const response=await page.goto("/dashboard",{waitUntil:"networkidle"});const csp=response?.headers()["content-security-policy"]??"";expect(csp).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");expect(csp).toContain("font-src 'self' https://fonts.gstatic.com");expect(failures).toEqual([])});
-  10 | 
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - link "Skip to main content" [ref=f4e3] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=f4e4]:
+      - banner [ref=f4e5]:
+        - button "Search AgroOS and open commands" [ref=f4e6]:
+          - generic [ref=f4e10]: Search farms, crops, orders…
+        - link "Open notifications" [ref=f4e12] [cursor=pointer]:
+          - /url: /dashboard/news
+      - main [ref=f4e17]:
+        - generic [ref=f4e18]:
+          - generic [ref=f4e19]:
+            - paragraph [ref=f4e20]: Customer home
+            - heading "Welcome back, Riya." [level=1] [ref=f4e21]
+            - paragraph [ref=f4e22]: Shop nearby farms, follow orders, and book trusted agricultural services.
+          - link "Shop farm products" [ref=f4e23] [cursor=pointer]:
+            - /url: /dashboard/marketplace
+        - region "Customer overview" [ref=f4e24]:
+          - article [ref=f4e25]:
+            - generic [ref=f4e26]: Active order
+            - strong [ref=f4e27]: "1"
+            - generic [ref=f4e28]: Delivery expected tomorrow
+          - article [ref=f4e29]:
+            - generic [ref=f4e30]: Subscriptions
+            - strong [ref=f4e31]: "2"
+            - generic [ref=f4e32]: Milk and weekly greens
+          - article [ref=f4e33]:
+            - generic [ref=f4e34]: Saved farms
+            - strong [ref=f4e35]: "4"
+            - generic [ref=f4e36]: Within your delivery area
+          - article [ref=f4e37]:
+            - generic [ref=f4e38]: Service bookings
+            - strong [ref=f4e39]: "0"
+            - generic [ref=f4e40]: Cold storage and soil testing
+        - generic [ref=f4e41]:
+          - article [ref=f4e42]:
+            - generic [ref=f4e43]:
+              - generic [ref=f4e44]:
+                - paragraph [ref=f4e45]: Next delivery
+                - heading "FarmFresh order AO-2409" [level=2] [ref=f4e46]
+              - generic [ref=f4e47]: Packed
+            - paragraph [ref=f4e48]: Free-range eggs and hydroponic greens are ready for dispatch from Pune.
+            - link "Track order" [ref=f4e49] [cursor=pointer]:
+              - /url: /dashboard/marketplace?view=orders
+          - article [ref=f4e50]:
+            - generic [ref=f4e52]:
+              - paragraph [ref=f4e53]: Services
+              - heading "Need storage or a soil test?" [level=2] [ref=f4e54]
+            - paragraph [ref=f4e55]: Compare clearly labelled sandbox services before placing a request.
+            - link "Browse services" [ref=f4e56] [cursor=pointer]:
+              - /url: /dashboard/cold-chain
+    - navigation "Mobile navigation" [ref=f4e57]:
+      - link "Home" [ref=f4e58] [cursor=pointer]:
+        - /url: /dashboard
+      - link "Shop" [ref=f4e63] [cursor=pointer]:
+        - /url: /dashboard/marketplace
+      - link "Orders" [ref=f4e68] [cursor=pointer]:
+        - /url: /dashboard/marketplace?view=orders
+      - link "Services" [ref=f4e74] [cursor=pointer]:
+        - /url: /dashboard/cold-chain
+      - button "More" [ref=f4e79] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=f4e87] [cursor=pointer]
+  - alert [ref=f4e91]
 ```

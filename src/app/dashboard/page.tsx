@@ -4,6 +4,39 @@ import {
   farm, farmPortfolio, mandiPrices, telemetry, weather,
 } from "@/lib/data";
 import { Activity, AlertTriangle, ArrowUpRight, Bot, Cloud, Cpu, Leaf, TrendingUp, Zap } from "lucide-react";
+import { requireSession } from "@/lib/auth";
+
+const roleIntroductions: Record<string, { title: string; description: string }> = {
+  OWNER: { title: "Your farm portfolio, at a glance.", description: "Review cost, revenue, production, and the risks that need an owner decision." },
+  MANAGER: { title: "Today across the farm.", description: "Prioritise work, production, inventory, and the exceptions your team needs help with." },
+  SPECIALIST: { title: "Health and agronomy reviews.", description: "Start with the crop, animal, and water-quality signals that need specialist attention." },
+  OPERATOR: { title: "Your work for today.", description: "Complete assigned field tasks and record exceptions while they are fresh." },
+  ACCOUNTANT: { title: "Farm money and commitments.", description: "Review costs, invoices, inventory value, and pending settlements." },
+  VIEWER: { title: "Farm status today.", description: "A read-only view of production, health, and operational exceptions." },
+};
+
+function CustomerHome({ name }: { name: string }) {
+  return <>
+    <header className="page-header"><div><p className="eyebrow">Customer home</p><h1>Welcome back, {name.split(" ")[0]}.</h1><p className="muted">Shop nearby farms, follow orders, and book trusted agricultural services.</p></div><a className="button primary" href="/dashboard/marketplace">Shop farm products</a></header>
+    <section className="metric-grid" aria-label="Customer overview">
+      <article className="metric healthy"><span>Active order</span><strong>1</strong><small>Delivery expected tomorrow</small></article>
+      <article className="metric"><span>Subscriptions</span><strong>2</strong><small>Milk and weekly greens</small></article>
+      <article className="metric"><span>Saved farms</span><strong>4</strong><small>Within your delivery area</small></article>
+      <article className="metric"><span>Service bookings</span><strong>0</strong><small>Cold storage and soil testing</small></article>
+    </section>
+    <section className="workspace-split">
+      <article className="panel"><div className="section-heading"><div><p className="eyebrow">Next delivery</p><h2>FarmFresh order AO-2409</h2></div><span className="ui-status">Packed</span></div><p>Free-range eggs and hydroponic greens are ready for dispatch from Pune.</p><a className="button secondary" href="/dashboard/marketplace?view=orders">Track order</a></article>
+      <article className="panel"><div className="section-heading"><div><p className="eyebrow">Services</p><h2>Need storage or a soil test?</h2></div></div><p>Compare clearly labelled sandbox services before placing a request.</p><a className="button secondary" href="/dashboard/cold-chain">Browse services</a></article>
+    </section>
+  </>;
+}
+
+function PlatformHome({ role }: { role: string }) {
+  return <>
+    <header className="page-header"><div><p className="eyebrow">Platform operations</p><h1>{role === "SUPPORT_AGENT" ? "Support queue and tenant health." : "AgroOS system overview."}</h1><p className="muted">Privileged actions require a recorded reason, approval, and a complete audit trail.</p></div><a className="button primary" href="/dashboard/admin">Open administration</a></header>
+    <section className="metric-grid"><article className="metric healthy"><span>Tenant health</span><strong>Normal</strong><small>Sandbox environment</small></article><article className="metric"><span>Pending support access</span><strong>1</strong><small>Owner approval required</small></article><article className="metric"><span>Webhook failures</span><strong>0</strong><small>Last 24 hours</small></article><article className="metric"><span>Jobs awaiting retry</span><strong>0</strong><small>Outbox worker</small></article></section>
+  </>;
+}
 
 function Metric({
   label, value, detail, tone = "", icon,
@@ -36,7 +69,11 @@ function MiniSpark({ values }: { values: number[] }) {
   );
 }
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session = await requireSession();
+  if (session.role === "CUSTOMER") return <CustomerHome name={session.name} />;
+  if (session.role === "PLATFORM_ADMIN" || session.role === "SUPPORT_AGENT") return <PlatformHome role={session.role} />;
+  const introduction = roleIntroductions[session.role] ?? roleIntroductions.VIEWER;
   const max = Math.max(...telemetry.map(t => t.temperature));
   const min = Math.min(...telemetry.map(t => t.temperature));
   const points = telemetry.map((t, i) =>
@@ -52,9 +89,9 @@ export default function DashboardPage() {
       <header className="page-header">
         <div>
           <p className="eyebrow">{farm.location.toUpperCase()} · {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1>Good morning, Anika.</h1>
+          <h1>{introduction.title}</h1>
           <p className="muted">
-            Here's how <strong>{farm.name}</strong> is performing today across all systems.
+            {introduction.description} <strong>{farm.name}</strong> is the current farm.
           </p>
         </div>
         <a className="button secondary" href="/api/v1/export?type=dashboard" style={{ gap: 6, display: "flex", alignItems: "center" }}>

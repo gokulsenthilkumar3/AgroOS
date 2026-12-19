@@ -1,12 +1,15 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
+  // Retained for backwards-compatible migrations. New organisation memberships
+  // reject platform roles in the service layer and use User.platformRole instead.
   PLATFORM_ADMIN
   SUPPORT_AGENT
   OWNER
@@ -17,12 +20,19 @@ enum Role {
   CUSTOMER
   VIEWER
 }
+
+enum PlatformRole {
+  PLATFORM_ADMIN
+  SUPPORT_AGENT
+}
+
 enum MembershipStatus {
   INVITED
   ACTIVE
   SUSPENDED
   REVOKED
 }
+
 enum UnitCategory {
   LIVESTOCK
   DAIRY
@@ -36,6 +46,7 @@ enum UnitCategory {
   HYDROPONICS
   STORAGE
 }
+
 enum CycleStatus {
   PLANNED
   ACTIVE
@@ -43,6 +54,7 @@ enum CycleStatus {
   COMPLETED
   CANCELLED
 }
+
 enum OrderStatus {
   DRAFT
   PENDING_PAYMENT
@@ -53,6 +65,7 @@ enum OrderStatus {
   CANCELLED
   REFUNDED
 }
+
 enum NewsStatus {
   IMPORTED
   IN_REVIEW
@@ -60,6 +73,7 @@ enum NewsStatus {
   PUBLISHED
   REJECTED
 }
+
 enum PredictionStatus {
   ACTIVE
   OVERRIDDEN
@@ -67,253 +81,822 @@ enum PredictionStatus {
   EXPIRED
 }
 
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
+  CANCELLED
+}
+
+enum LedgerDirection {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORISED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+enum ReservationStatus {
+  REQUESTED
+  CONFIRMED
+  CHECKED_IN
+  DISPATCHED
+  CANCELLED
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+enum IntegrationStatus {
+  SANDBOX
+  CONNECTED
+  DEGRADED
+  DISABLED
+}
+
+enum ReconciliationStatus {
+  PENDING
+  MATCHED
+  DISMISSED
+}
+
+enum ImpersonationStatus {
+  REQUESTED
+  APPROVED
+  ACTIVE
+  EXPIRED
+  REVOKED
+  REJECTED
+}
+
 model User {
-  id String @id @default(cuid())
-  clerkId String @unique
-  email String @unique
-  name String
-  avatarUrl String?
-  memberships Membership[]
-  auditEvents AuditEvent[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                       String                 @id @default(cuid())
+  clerkId                  String                 @unique
+  email                    String                 @unique
+  name                     String
+  avatarUrl                String?
+  platformRole             PlatformRole?
+  locale                   String                 @default("en-IN")
+  timezone                 String                 @default("Asia/Kolkata")
+  measurementSystem        String                 @default("metric")
+  accessibilityPreferences Json?
+  notificationPreferences  Json?
+  memberships              Membership[]
+  farmAccess               FarmAccess[]
+  notifications            Notification[]
+  conversations            Conversation[]
+  savedViews               SavedView[]
+  savedReports             SavedReport[]
+  requestedImpersonations  SupportImpersonation[] @relation("ImpersonationRequester")
+  approvedImpersonations   SupportImpersonation[] @relation("ImpersonationApprover")
+  auditEvents              AuditEvent[]
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
 }
+
 model Organisation {
-  id String @id @default(cuid())
-  clerkOrgId String? @unique
-  name String
-  slug String @unique
-  status String @default("active")
-  memberships Membership[]
-  farms Farm[]
-  products Product[]
-  orders Order[]
-  news NewsItem[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
+  id                  String                  @id @default(cuid())
+  clerkOrgId          String?                 @unique
+  name                String
+  slug                String                  @unique
+  status              String                  @default("active")
+  memberships         Membership[]
+  invitations         Invitation[]
+  permissionBundles   PermissionBundle[]
+  farms               Farm[]
+  products            Product[]
+  orders              Order[]
+  tasks               Task[]
+  equipment           Equipment[]
+  inventoryItems      InventoryItem[]
+  payments            Payment[]
+  subscriptions       Subscription[]
+  facilities          StorageFacility[]
+  cooperatives        Cooperative[]
+  attachments         Attachment[]
+  notifications       Notification[]
+  conversations       Conversation[]
+  savedViews          SavedView[]
+  savedReports        SavedReport[]
+  integrations        IntegrationConnection[]
+  workspaceRecords    WorkspaceRecord[]
+  reconciliationItems ImportReconciliation[]
+  news                NewsItem[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  deletedAt           DateTime?
 }
+
 model Membership {
-  id String @id @default(cuid())
-  userId String
-  organisationId String
-  role Role
-  status MembershipStatus @default(ACTIVE)
-  user User @relation(fields:[userId], references:[id])
-  organisation Organisation @relation(fields:[organisationId], references:[id])
+  id                String                       @id @default(cuid())
+  userId            String
+  organisationId    String
+  role              Role
+  status            MembershipStatus             @default(ACTIVE)
+  user              User                         @relation(fields: [userId], references: [id])
+  organisation      Organisation                 @relation(fields: [organisationId], references: [id])
+  permissionBundles MembershipPermissionBundle[]
+
   @@unique([userId, organisationId])
   @@index([organisationId, status])
 }
+
 model Farm {
-  id String @id @default(cuid())
+  id             String           @id @default(cuid())
   organisationId String
-  name String
-  type String
-  location String?
-  areaValue Decimal?
-  areaUnit String?
-  status String @default("active")
-  version Int @default(1)
-  organisation Organisation @relation(fields:[organisationId], references:[id])
-  units ProductionUnit[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  deletedAt DateTime?
+  name           String
+  type           String
+  location       String?
+  areaValue      Decimal?
+  areaUnit       String?
+  status         String           @default("active")
+  version        Int              @default(1)
+  organisation   Organisation     @relation(fields: [organisationId], references: [id])
+  units          ProductionUnit[]
+  access         FarmAccess[]
+  tasks          Task[]
+  equipment      Equipment[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  deletedAt      DateTime?
+
   @@index([organisationId, status])
 }
+
 model ProductionUnit {
-  id String @id @default(cuid())
-  farmId String
-  name String
-  category UnitCategory
-  templateKey String
-  attributes Json
-  status String @default("active")
-  version Int @default(1)
-  farm Farm @relation(fields:[farmId], references:[id])
-  cycles ProductionCycle[]
-  subjects Subject[]
-  telemetry TelemetryReading[]
+  id             String             @id @default(cuid())
+  farmId         String
+  name           String
+  category       UnitCategory
+  templateKey    String
+  attributes     Json
+  status         String             @default("active")
+  version        Int                @default(1)
+  farm           Farm               @relation(fields: [farmId], references: [id])
+  cycles         ProductionCycle[]
+  subjects       Subject[]
+  telemetry      TelemetryReading[]
+  access         FarmAccess[]
+  tasks          Task[]
+  equipment      Equipment[]
+  inventoryItems InventoryItem[]
+
   @@index([farmId, category, status])
 }
+
 model Subject {
-  id String @id @default(cuid())
-  unitId String
-  externalTag String?
-  kind String
-  name String?
+  id             String         @id @default(cuid())
+  unitId         String
+  externalTag    String?
+  kind           String
+  name           String?
   breedOrVariety String?
-  attributes Json
-  status String @default("active")
-  unit ProductionUnit @relation(fields:[unitId], references:[id])
-  healthEvents HealthEvent[]
+  attributes     Json
+  status         String         @default("active")
+  unit           ProductionUnit @relation(fields: [unitId], references: [id])
+  healthEvents   HealthEvent[]
+
   @@index([unitId, kind, status])
 }
+
 model ProductionCycle {
-  id String @id @default(cuid())
-  unitId String
-  name String
+  id            String             @id @default(cuid())
+  unitId        String
+  name          String
   speciesOrCrop String
-  startedAt DateTime
+  startedAt     DateTime
   expectedEndAt DateTime?
-  status CycleStatus @default(ACTIVE)
-  attributes Json
-  unit ProductionUnit @relation(fields:[unitId], references:[id])
-  activities Activity[]
-  production ProductionRecord[]
+  status        CycleStatus        @default(ACTIVE)
+  attributes    Json
+  unit          ProductionUnit     @relation(fields: [unitId], references: [id])
+  activities    Activity[]
+  production    ProductionRecord[]
+
   @@index([unitId, status, startedAt])
 }
+
 model Activity {
-  id String @id @default(cuid())
-  cycleId String
-  type String
-  title String
-  dueAt DateTime?
+  id          String          @id @default(cuid())
+  cycleId     String
+  type        String
+  title       String
+  dueAt       DateTime?
   completedAt DateTime?
-  values Json
-  cycle ProductionCycle @relation(fields:[cycleId], references:[id])
+  values      Json
+  cycle       ProductionCycle @relation(fields: [cycleId], references: [id])
+
   @@index([cycleId, dueAt])
 }
+
 model HealthEvent {
-  id String @id @default(cuid())
-  subjectId String
-  type String
+  id         String   @id @default(cuid())
+  subjectId  String
+  type       String
   occurredAt DateTime
-  notes String?
-  values Json
-  subject Subject @relation(fields:[subjectId], references:[id])
+  notes      String?
+  values     Json
+  subject    Subject  @relation(fields: [subjectId], references: [id])
+
   @@index([subjectId, occurredAt])
 }
+
 model ProductionRecord {
-  id String @id @default(cuid())
-  cycleId String
+  id          String          @id @default(cuid())
+  cycleId     String
   productType String
-  quantity Decimal
-  unit String
-  recordedAt DateTime
-  quality Json?
-  cycle ProductionCycle @relation(fields:[cycleId], references:[id])
+  quantity    Decimal
+  unit        String
+  recordedAt  DateTime
+  quality     Json?
+  cycle       ProductionCycle @relation(fields: [cycleId], references: [id])
+
   @@index([cycleId, recordedAt])
 }
+
 model TelemetryReading {
-  id BigInt @id @default(autoincrement())
-  unitId String
-  metric String
-  value Float
-  unitLabel String
+  id         BigInt         @default(autoincrement())
+  unitId     String
+  metric     String
+  value      Float
+  unitLabel  String
   recordedAt DateTime
-  metadata Json?
-  unit ProductionUnit @relation(fields:[unitId], references:[id])
+  metadata   Json?
+  unit       ProductionUnit @relation(fields: [unitId], references: [id])
+
+  @@id([id, recordedAt])
   @@index([unitId, metric, recordedAt])
 }
+
 model Product {
-  id String @id @default(cuid())
+  id             String         @id @default(cuid())
   organisationId String
-  name String
-  category String
-  price Decimal
-  currency String @default("INR")
-  stock Decimal
-  unit String
-  active Boolean @default(true)
-  organisation Organisation @relation(fields:[organisationId], references:[id])
-  orderLines OrderLine[]
+  name           String
+  category       String
+  price          Decimal
+  currency       String         @default("INR")
+  stock          Decimal
+  unit           String
+  active         Boolean        @default(true)
+  organisation   Organisation   @relation(fields: [organisationId], references: [id])
+  orderLines     OrderLine[]
+  subscriptions  Subscription[]
+
   @@index([organisationId, active, category])
 }
+
 model Order {
-  id String @id @default(cuid())
+  id             String       @id @default(cuid())
   organisationId String
-  customerId String
-  status OrderStatus @default(PENDING_PAYMENT)
-  total Decimal
-  currency String @default("INR")
-  organisation Organisation @relation(fields:[organisationId], references:[id])
-  lines OrderLine[]
-  createdAt DateTime @default(now())
+  customerId     String
+  status         OrderStatus  @default(PENDING_PAYMENT)
+  total          Decimal
+  currency       String       @default("INR")
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  lines          OrderLine[]
+  payments       Payment[]
+  createdAt      DateTime     @default(now())
+
   @@index([organisationId, status, createdAt])
 }
+
 model OrderLine {
-  id String @id @default(cuid())
-  orderId String
+  id        String  @id @default(cuid())
+  orderId   String
   productId String
-  quantity Decimal
+  quantity  Decimal
   unitPrice Decimal
-  order Order @relation(fields:[orderId], references:[id])
-  product Product @relation(fields:[productId], references:[id])
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
 }
+
 model StorageReservation {
-  id String @id @default(cuid())
+  id             String            @id @default(cuid())
   organisationId String
-  customerId String
-  facilityId String
-  commodity String
-  quantity Decimal
-  unit String
-  startsAt DateTime
-  endsAt DateTime
-  status String
-  version Int @default(1)
+  customerId     String
+  facilityId     String
+  commodity      String
+  quantity       Decimal
+  unit           String
+  startsAt       DateTime
+  endsAt         DateTime
+  status         ReservationStatus @default(REQUESTED)
+  version        Int               @default(1)
+  chamber        StorageChamber    @relation(fields: [facilityId], references: [id])
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deletedAt      DateTime?
+
   @@index([organisationId, facilityId, startsAt, endsAt])
 }
+
 model NewsItem {
-  id String @id @default(cuid())
+  id             String              @id @default(cuid())
   organisationId String?
-  title String
-  summary String
-  sourceName String
-  sourceUrl String
-  region String?
-  commodity String?
-  language String @default("en")
-  status NewsStatus @default(IMPORTED)
-  publishedAt DateTime?
-  organisation Organisation? @relation(fields:[organisationId], references:[id])
+  title          String
+  summary        String
+  sourceName     String
+  sourceUrl      String
+  region         String?
+  commodity      String?
+  language       String              @default("en")
+  status         NewsStatus          @default(IMPORTED)
+  publishedAt    DateTime?
+  organisation   Organisation?       @relation(fields: [organisationId], references: [id])
+  revisions      EditorialRevision[]
+
   @@index([status, region, publishedAt])
 }
+
 model Prediction {
-  id String @id @default(cuid())
+  id             String           @id @default(cuid())
   organisationId String
-  targetType String
-  targetId String
-  kind String
-  score Float
-  confidence Float
-  explanation Json
-  modelKey String
-  modelVersion String
-  status PredictionStatus @default(ACTIVE)
-  generatedAt DateTime @default(now())
-  expiresAt DateTime?
+  targetType     String
+  targetId       String
+  kind           String
+  score          Float
+  confidence     Float
+  explanation    Json
+  modelKey       String
+  modelVersion   String
+  status         PredictionStatus @default(ACTIVE)
+  generatedAt    DateTime         @default(now())
+  expiresAt      DateTime?
+
   @@index([organisationId, kind, generatedAt])
 }
+
 model AuditEvent {
-  id String @id @default(cuid())
-  userId String?
+  id             String   @id @default(cuid())
+  userId         String?
   organisationId String?
-  action String
-  entityType String
-  entityId String
-  metadata Json
-  occurredAt DateTime @default(now())
-  user User? @relation(fields:[userId], references:[id])
+  action         String
+  entityType     String
+  entityId       String
+  metadata       Json
+  occurredAt     DateTime @default(now())
+  user           User?    @relation(fields: [userId], references: [id])
+
   @@index([organisationId, occurredAt])
 }
+
 model WebhookEvent {
-  id String @id
-  provider String
-  type String
+  id          String    @id
+  provider    String
+  type        String
   payloadHash String
   processedAt DateTime?
-  receivedAt DateTime @default(now())
+  receivedAt  DateTime  @default(now())
+
   @@index([provider, receivedAt])
 }
+
 model OutboxEvent {
-  id String @id @default(cuid())
-  topic String
+  id          String    @id @default(cuid())
+  topic       String
   aggregateId String
-  payload Json
-  createdAt DateTime @default(now())
+  payload     Json
+  createdAt   DateTime  @default(now())
   processedAt DateTime?
-  attempts Int @default(0)
-  @@index([processedAt, createdAt])
+  attempts    Int       @default(0)
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+
+  @@index([processedAt, lockedAt, createdAt])
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  organisationId String
+  email          String
+  role           Role
+  tokenHash      String       @unique
+  invitedById    String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  createdAt      DateTime     @default(now())
+
+  @@index([organisationId, email])
+}
+
+model PermissionBundle {
+  id             String                       @id @default(cuid())
+  organisationId String
+  name           String
+  permissions    String[]
+  organisation   Organisation                 @relation(fields: [organisationId], references: [id])
+  memberships    MembershipPermissionBundle[]
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+
+  @@unique([organisationId, name])
+}
+
+model MembershipPermissionBundle {
+  membershipId       String
+  permissionBundleId String
+  membership         Membership       @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  permissionBundle   PermissionBundle @relation(fields: [permissionBundleId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, permissionBundleId])
+}
+
+model FarmAccess {
+  id       String          @id @default(cuid())
+  userId   String
+  farmId   String
+  unitId   String?
+  canWrite Boolean         @default(false)
+  user     User            @relation(fields: [userId], references: [id])
+  farm     Farm            @relation(fields: [farmId], references: [id])
+  unit     ProductionUnit? @relation(fields: [unitId], references: [id])
+
+  @@unique([userId, farmId, unitId])
+  @@index([farmId, userId])
+}
+
+model Task {
+  id             String          @id @default(cuid())
+  organisationId String
+  farmId         String
+  unitId         String?
+  title          String
+  description    String?
+  status         TaskStatus      @default(OPEN)
+  priority       String          @default("normal")
+  assignedToId   String?
+  dueAt          DateTime?
+  completedAt    DateTime?
+  version        Int             @default(1)
+  organisation   Organisation    @relation(fields: [organisationId], references: [id])
+  farm           Farm            @relation(fields: [farmId], references: [id])
+  unit           ProductionUnit? @relation(fields: [unitId], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  @@index([organisationId, status, dueAt])
+  @@index([farmId, unitId, status])
+}
+
+model Equipment {
+  id              String          @id @default(cuid())
+  organisationId  String
+  farmId          String
+  unitId          String?
+  name            String
+  category        String
+  serialNumber    String?
+  status          String          @default("active")
+  lastInspectedAt DateTime?
+  nextServiceAt   DateTime?
+  version         Int             @default(1)
+  organisation    Organisation    @relation(fields: [organisationId], references: [id])
+  farm            Farm            @relation(fields: [farmId], references: [id])
+  unit            ProductionUnit? @relation(fields: [unitId], references: [id])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  @@index([organisationId, status, nextServiceAt])
+}
+
+model InventoryItem {
+  id             String          @id @default(cuid())
+  organisationId String
+  unitId         String?
+  sku            String
+  name           String
+  category       String
+  quantity       Decimal         @default(0)
+  unitLabel      String
+  reorderAt      Decimal?
+  version        Int             @default(1)
+  organisation   Organisation    @relation(fields: [organisationId], references: [id])
+  unit           ProductionUnit? @relation(fields: [unitId], references: [id])
+  ledger         StockLedger[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  @@unique([organisationId, sku])
+  @@index([organisationId, category, name])
+}
+
+model StockLedger {
+  id              String          @id @default(cuid())
+  inventoryItemId String
+  organisationId  String
+  direction       LedgerDirection
+  quantity        Decimal
+  reason          String
+  referenceType   String?
+  referenceId     String?
+  actorId         String?
+  occurredAt      DateTime        @default(now())
+  inventoryItem   InventoryItem   @relation(fields: [inventoryItemId], references: [id])
+
+  @@index([organisationId, occurredAt])
+  @@index([inventoryItemId, occurredAt])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  organisationId    String
+  orderId           String
+  provider          String
+  providerReference String?
+  amount            Decimal
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  failureCode       String?
+  metadata          Json?
+  organisation      Organisation  @relation(fields: [organisationId], references: [id])
+  order             Order         @relation(fields: [orderId], references: [id])
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([provider, providerReference])
+  @@index([organisationId, status, createdAt])
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  organisationId String
+  customerId     String
+  productId      String
+  quantity       Decimal
+  cadence        String
+  status         SubscriptionStatus @default(ACTIVE)
+  nextDeliveryAt DateTime?
+  organisation   Organisation       @relation(fields: [organisationId], references: [id])
+  product        Product            @relation(fields: [productId], references: [id])
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([organisationId, customerId, status])
+}
+
+model StorageFacility {
+  id             String           @id @default(cuid())
+  organisationId String
+  name           String
+  location       String
+  status         String           @default("active")
+  organisation   Organisation     @relation(fields: [organisationId], references: [id])
+  chambers       StorageChamber[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  deletedAt      DateTime?
+
+  @@index([organisationId, status])
+}
+
+model StorageChamber {
+  id             String               @id @default(cuid())
+  facilityId     String
+  name           String
+  capacity       Decimal
+  capacityUnit   String
+  minTemperature Float
+  maxTemperature Float
+  status         String               @default("available")
+  facility       StorageFacility      @relation(fields: [facilityId], references: [id])
+  reservations   StorageReservation[]
+
+  @@unique([facilityId, name])
+}
+
+model Cooperative {
+  id             String                  @id @default(cuid())
+  organisationId String
+  name           String
+  status         String                  @default("active")
+  organisation   Organisation            @relation(fields: [organisationId], references: [id])
+  commitments    CooperativeCommitment[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@index([organisationId, status])
+}
+
+model CooperativeCommitment {
+  id            String      @id @default(cuid())
+  cooperativeId String
+  memberId      String
+  item          String
+  quantity      Decimal
+  unitLabel     String
+  status        String      @default("committed")
+  cooperative   Cooperative @relation(fields: [cooperativeId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([cooperativeId, status, createdAt])
+}
+
+model Attachment {
+  id             String       @id @default(cuid())
+  organisationId String
+  entityType     String
+  entityId       String
+  objectKey      String       @unique
+  fileName       String
+  mimeType       String
+  byteSize       Int
+  scanStatus     String       @default("quarantined")
+  uploadedById   String
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  createdAt      DateTime     @default(now())
+
+  @@index([organisationId, entityType, entityId])
+}
+
+model Notification {
+  id             String             @id @default(cuid())
+  organisationId String
+  userId         String
+  type           String
+  title          String
+  body           String
+  status         NotificationStatus @default(UNREAD)
+  actionUrl      String?
+  organisation   Organisation       @relation(fields: [organisationId], references: [id])
+  user           User               @relation(fields: [userId], references: [id])
+  createdAt      DateTime           @default(now())
+  readAt         DateTime?
+
+  @@index([userId, status, createdAt])
+}
+
+model Conversation {
+  id             String                @id @default(cuid())
+  organisationId String
+  userId         String
+  title          String
+  modelEnabled   Boolean               @default(true)
+  organisation   Organisation          @relation(fields: [organisationId], references: [id])
+  user           User                  @relation(fields: [userId], references: [id])
+  messages       ConversationMessage[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([organisationId, userId, updatedAt])
+}
+
+model ConversationMessage {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  citations      Json?
+  confidence     Float?
+  feedback       String?
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model SavedView {
+  id             String       @id @default(cuid())
+  organisationId String
+  userId         String
+  resource       String
+  name           String
+  filters        Json
+  isDefault      Boolean      @default(false)
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([userId, resource, name])
+}
+
+model SavedReport {
+  id             String       @id @default(cuid())
+  organisationId String
+  userId         String
+  name           String
+  reportType     String
+  configuration  Json
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organisationId, reportType])
+}
+
+model EditorialRevision {
+  id         String   @id @default(cuid())
+  newsItemId String
+  editorId   String
+  title      String
+  summary    String
+  changeNote String
+  newsItem   NewsItem @relation(fields: [newsItemId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([newsItemId, createdAt])
+}
+
+model IntegrationConnection {
+  id              String            @id @default(cuid())
+  organisationId  String
+  provider        String
+  status          IntegrationStatus @default(SANDBOX)
+  configuration   Json
+  secretReference String?
+  lastCheckedAt   DateTime?
+  organisation    Organisation      @relation(fields: [organisationId], references: [id])
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([organisationId, provider])
+}
+
+model IdempotencyRecord {
+  id             String   @id @default(cuid())
+  organisationId String
+  key            String
+  operation      String
+  requestHash    String
+  responseStatus Int?
+  responseBody   Json?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@unique([organisationId, key, operation])
+  @@index([expiresAt])
+}
+
+model WorkspaceRecord {
+  id             String       @id @default(cuid())
+  organisationId String
+  module         String
+  title          String
+  detail         String
+  status         String       @default("ACTIVE")
+  metadata       Json?
+  version        Int          @default(1)
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  @@index([organisationId, module, status, updatedAt])
+}
+
+model ImportReconciliation {
+  id             String               @id @default(cuid())
+  organisationId String
+  source         String
+  sourceKey      String
+  rawPayload     Json
+  reason         String
+  status         ReconciliationStatus @default(PENDING)
+  organisation   Organisation         @relation(fields: [organisationId], references: [id])
+  createdAt      DateTime             @default(now())
+  resolvedAt     DateTime?
+
+  @@unique([organisationId, source, sourceKey])
+  @@index([organisationId, status, createdAt])
+}
+
+model SupportImpersonation {
+  id             String              @id @default(cuid())
+  requesterId    String
+  approverId     String?
+  organisationId String
+  reason         String
+  status         ImpersonationStatus @default(REQUESTED)
+  expiresAt      DateTime
+  approvedAt     DateTime?
+  revokedAt      DateTime?
+  requester      User                @relation("ImpersonationRequester", fields: [requesterId], references: [id])
+  approver       User?               @relation("ImpersonationApprover", fields: [approverId], references: [id])
+  createdAt      DateTime            @default(now())
+
+  @@index([organisationId, status, expiresAt])
 }

@@ -12,252 +12,193 @@
 # Error details
 
 ```
-Error: expect(locator).toBeVisible() failed
-
-Locator: getByText('QA rain plan desktop', { exact: true })
-Expected: visible
-Timeout: 5000ms
-Error: element(s) not found
-
-Call log:
-  - Expect "toBeVisible" getByText('QA rain plan desktop', { exact: true }) with timeout 5000ms
-  - waiting for getByText('QA rain plan desktop', { exact: true })
-
+Error: browserContext.close: spawn EPERM
 ```
+
+# Page snapshot
 
 ```yaml
-- complementary:
-  - link "AgroOS Connected agriculture":
-    - /url: /dashboard
-    - img
-    - text: AgroOS Connected agriculture
-  - link "Switch farm workspace":
-    - /url: /dashboard/farms
-    - text: GV
-    - strong: Green Valley
-    - text: Farm workspace
-    - img
-  - navigation "Primary navigation":
-    - paragraph: Workspace
-    - link "Overview":
-      - /url: /dashboard
-      - img
-      - text: Overview
-    - link "All modules":
-      - /url: /dashboard/modules
-      - img
-      - text: All modules
-    - link "Farming engine":
-      - /url: /dashboard/farming
-      - img
-      - text: Farming engine
-    - link "Farm registry":
-      - /url: /dashboard/farms
-      - img
-      - text: Farm registry
-    - paragraph: Intelligence
-    - link "AI advisor":
-      - /url: /dashboard/intelligence
-      - img
-      - text: AI advisor
-    - link "Analytics":
-      - /url: /dashboard/analytics
-      - img
-      - text: Analytics
-    - link "IoT & sensors":
-      - /url: /dashboard/telemetry
-      - img
-      - text: IoT & sensors
-    - link "Weather":
-      - /url: /dashboard/weather
-      - img
-      - text: Weather
-    - paragraph: Commerce
-    - link "Marketplace":
-      - /url: /dashboard/marketplace
-      - img
-      - text: Marketplace
-    - link "Logistics":
-      - /url: /dashboard/cold-chain
-      - img
-      - text: Logistics
-    - link "Finance":
-      - /url: /dashboard/finance
-      - img
-      - text: Finance
-    - link "Market prices":
-      - /url: /dashboard/market
-      - img
-      - text: Market prices
-    - paragraph: Connect
-    - link "Agri news":
-      - /url: /dashboard/news
-      - img
-      - text: Agri news
-    - link "Community":
-      - /url: /dashboard/community
-      - img
-      - text: Community
-    - link "Cold chain":
-      - /url: /dashboard/cold-chain
-      - img
-      - text: Cold chain
-    - paragraph: Manage
-    - link "Administration":
-      - /url: /dashboard/admin
-      - img
-      - text: Administration
-    - link "Settings":
-      - /url: /dashboard/settings
-      - img
-      - text: Settings
-  - text: AS
-  - strong: Anika Sharma
-  - text: owner
-  - button "Sign out": ↗
-- banner:
-  - img
-  - textbox "Search AgroOS":
-    - /placeholder: Search farms, crops, orders…
-  - text: ⌘ K Live workspace
-  - link "Notifications":
-    - /url: /dashboard/news
-    - img
-- main:
-  - link "All modules":
-    - /url: /dashboard/modules
-    - img
-    - text: All modules
-  - paragraph: HYPERLOCAL
-  - heading "Weather & climate" [level=1]
-  - paragraph: Forecasts and crop-specific warnings translated into clear farm actions.
-  - link "Add record":
-    - /url: "#records"
-    - img
-    - text: Add record
-  - article:
-    - text: Now
-    - strong: 27°C
-    - text: Feels like 29°
-  - article:
-    - text: Rain chance
-    - strong: 68%
-    - text: After 16:00
-  - article:
-    - text: Spray window
-    - strong: 2 hr
-    - text: Before noon
-  - paragraph: LIVE WORKSPACE
-  - heading "Weather & climate records" [level=2]
-  - button "Add record":
-    - img
-    - text: Add record
-  - paragraph: Request verification failed.
-  - article:
-    - text: ACTIVE
-    - strong: QA rain plan updated
-    - text: Check rain window before irrigation.
-    - time: 22/9/2026
-    - button "Edit QA rain plan updated":
-      - img
-    - button "Archive QA rain plan updated":
-      - img
-  - article:
-    - text: COMPLETED
-    - strong: Monsoon spray window — Block A
-    - text: Inspect wind and rain risk before the 10:00 spray round.
-    - time: 14/9/2026
-    - button "Edit Monsoon spray window — Block A":
-      - img
-    - button "Archive Monsoon spray window — Block A":
-      - img
-  - paragraph: WEATHER
-  - heading "New record" [level=2]
-  - button "Close":
-    - img
-  - text: Title
-  - textbox "Title": QA rain plan desktop
-  - text: Details
-  - textbox "Details": Check rain window before irrigation.
-  - text: Status
-  - combobox "Status":
-    - option "Planned"
-    - option "Active" [selected]
-    - option "Completed"
-  - button "Save record":
-    - img
-    - text: Save record
-  - article:
-    - paragraph: CAPABILITIES
-    - heading "Included workflows" [level=2]
-    - img
-    - strong: 14-day forecast
-    - text: Configured for this organisation
-    - link "Open 14-day forecast":
-      - /url: "#records"
-      - img
-    - img
-    - strong: Rain alerts
-    - text: Configured for this organisation
-    - link "Open Rain alerts":
-      - /url: "#records"
-      - img
-    - img
-    - strong: Frost warning
-    - text: Configured for this organisation
-    - link "Open Frost warning":
-      - /url: "#records"
-      - img
-    - img
-    - strong: Crop advisory
-    - text: Configured for this organisation
-    - link "Open Crop advisory":
-      - /url: "#records"
-      - img
-    - img
-    - strong: Spray window
-    - text: Configured for this organisation
-    - link "Open Spray window":
-      - /url: "#records"
-      - img
-    - img
-    - strong: Climate history
-    - text: Configured for this organisation
-    - link "Open Climate history":
-      - /url: "#records"
-      - img
-  - article:
-    - paragraph: QUICK ACTIONS
-    - heading "Move work forward" [level=2]
-    - link "View forecast":
-      - /url: "#records"
-      - text: View forecast
-      - img
-    - link "Set alert":
-      - /url: "#records"
-      - text: Set alert
-      - img
-    - link "Open crop advisory":
-      - /url: "#records"
-      - text: Open crop advisory
-      - img
-    - strong: Shared context
-    - paragraph: Actions inherit your active organisation, farm, role and audit policy.
-- alert
-```
-
-# Test source
-
-```ts
-  1  | import { test,expect } from "@playwright/test";
-  2  | test.beforeEach(async({page,context,baseURL})=>{const url=new URL(baseURL!);await context.addCookies([{name:"agroos_demo_session",value:"demo-farm-manager",domain:url.hostname,path:"/",httpOnly:true,sameSite:"Lax"}]);await page.goto("/dashboard");await expect(page).toHaveURL(/dashboard/)});
-  3  | test("navigation and command palette work",async({page})=>{await page.goto("/dashboard/crops");await expect(page.getByRole("heading",{name:"From planting to harvest"})).toBeVisible();await page.keyboard.press("Control+k");await expect(page.getByRole("dialog",{name:"Command palette"})).toBeVisible();await page.getByPlaceholder("Jump to a workspace…").fill("Weather");await page.getByRole("dialog",{name:"Command palette"}).getByRole("button",{name:/Weather/}).click();await expect(page).toHaveURL(/weather/,{timeout:30_000})});
-> 4  | test("module records complete CRUD lifecycle",async({page},testInfo)=>{const title=`QA rain plan ${testInfo.project.name}`,updated=`${title} updated`;await page.goto("/dashboard/modules/weather");await page.getByRole("button",{name:"Add record"}).first().click();await page.getByRole("textbox",{name:"Title"}).fill(title);await page.getByRole("textbox",{name:"Details"}).fill("Check rain window before irrigation.");await page.getByRole("button",{name:"Save record"}).click();await expect(page.getByText(title,{exact:true})).toBeVisible();await page.getByRole("button",{name:`Edit ${title}`}).click();await page.getByRole("textbox",{name:"Title"}).fill(updated);await page.getByRole("button",{name:"Save record"}).click();await expect(page.getByText(updated,{exact:true})).toBeVisible();page.once("dialog",dialog=>dialog.accept());await page.getByRole("button",{name:`Archive ${updated}`}).click();await expect(page.getByText(updated,{exact:true})).toBeHidden()});
-     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^ Error: expect(locator).toBeVisible() failed
-  5  | test("marketplace search and cart work",async({page})=>{await page.goto("/dashboard/marketplace");await page.getByLabel("Search marketplace").fill("honey");const product=page.getByRole("article").filter({has:page.getByRole("heading",{name:"Raw forest honey"})});await expect(product).toBeVisible();await product.getByRole("button",{name:"Add",exact:true}).click();await expect(page.getByRole("button",{name:/Cart · 1/})).toBeVisible()});
-  6  | test("all primary workspaces render without server errors",async({page})=>{test.setTimeout(120_000);const routes=["/dashboard","/dashboard/modules","/dashboard/farming","/dashboard/farms","/dashboard/crops","/dashboard/intelligence","/dashboard/analytics","/dashboard/telemetry","/dashboard/weather","/dashboard/marketplace","/dashboard/cold-chain","/dashboard/finance","/dashboard/market","/dashboard/news","/dashboard/community","/dashboard/admin","/dashboard/settings"];for(const route of routes){const response=await page.goto(route,{waitUntil:"domcontentloaded"});expect(response?.status(),`${route} should render`).toBeLessThan(400);await expect(page.locator("main.content")).toBeVisible()}});
-  7  | test("customer login is isolated from administration",async({page,context})=>{await context.clearCookies();await page.goto("/login");await page.getByRole("button",{name:"Enter as customer"}).click();await expect(page).toHaveURL(/dashboard/);await page.goto("/dashboard/admin");await expect(page).toHaveURL(/\/dashboard$/);await expect(page.getByRole("link",{name:"Administration"})).toHaveCount(0)});
-  8  | test("authenticated exports and data APIs respond",async({page})=>{for(const path of ["/api/v1/weather","/api/v1/news","/api/v1/finance","/api/v1/market-prices","/api/v1/export?type=dashboard"]){const response=await page.request.get(path);expect(response.status(),path).toBe(200)}});
-  9  | test("dashboard assets load under the content security policy",async({page})=>{const failures:string[]=[];page.on("requestfailed",request=>failures.push(`${request.failure()?.errorText}: ${request.url()}`));page.on("response",response=>{if(response.url().includes("/_next/")&&response.status()>=400)failures.push(`${response.status()}: ${response.url()}`)});const response=await page.goto("/dashboard",{waitUntil:"networkidle"});const csp=response?.headers()["content-security-policy"]??"";expect(csp).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");expect(csp).toContain("font-src 'self' https://fonts.gstatic.com");expect(failures).toEqual([])});
-  10 | 
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - link "Skip to main content" [ref=f2e3] [cursor=pointer]:
+      - /url: "#main-content"
+    - complementary "Workspace navigation" [ref=f2e4]:
+      - link "AgroOS home" [ref=f2e5] [cursor=pointer]:
+        - /url: /dashboard
+        - generic [ref=f2e10]:
+          - text: AgroOS
+          - generic [ref=f2e11]: Farm operations
+      - link "Change workspace. Farm workspace, All farms" [ref=f2e12] [cursor=pointer]:
+        - /url: /dashboard/farms
+        - generic [aria-hidden] [ref=f2e13]: AF
+        - generic [ref=f2e14]:
+          - generic [ref=f2e15]: Farm workspace
+          - strong [ref=f2e16]: All farms
+      - navigation "Primary navigation" [ref=f2e19]:
+        - generic [ref=f2e20]:
+          - paragraph [ref=f2e21]: Today
+          - link "Today" [ref=f2e22] [cursor=pointer]:
+            - /url: /dashboard
+        - generic [ref=f2e27]:
+          - paragraph [ref=f2e28]: Work
+          - link "Farms" [ref=f2e29] [cursor=pointer]:
+            - /url: /dashboard/farms
+          - link "Crops" [ref=f2e35] [cursor=pointer]:
+            - /url: /dashboard/crops
+          - link "Animals" [ref=f2e41] [cursor=pointer]:
+            - /url: /dashboard/livestock
+          - link "Tasks" [ref=f2e48] [cursor=pointer]:
+            - /url: /dashboard/modules/maintenance
+          - link "Sensors" [ref=f2e53] [cursor=pointer]:
+            - /url: /dashboard/telemetry
+        - generic [ref=f2e57]:
+          - paragraph [ref=f2e58]: Sell
+          - link "Products" [ref=f2e59] [cursor=pointer]:
+            - /url: /dashboard/marketplace
+          - link "Orders" [ref=f2e64] [cursor=pointer]:
+            - /url: /dashboard/marketplace?view=orders
+          - link "Co-op" [ref=f2e70] [cursor=pointer]:
+            - /url: /dashboard/coop
+          - link "Storage" [ref=f2e77] [cursor=pointer]:
+            - /url: /dashboard/cold-chain
+          - link "Logistics" [ref=f2e82] [cursor=pointer]:
+            - /url: /dashboard/modules/logistics
+        - generic [ref=f2e89]:
+          - paragraph [ref=f2e90]: Insights
+          - link "Analytics" [ref=f2e91] [cursor=pointer]:
+            - /url: /dashboard/analytics
+          - link "Weather" [ref=f2e95] [cursor=pointer]:
+            - /url: /dashboard/weather
+          - link "Prices" [ref=f2e99] [cursor=pointer]:
+            - /url: /dashboard/market
+          - link "News" [ref=f2e103] [cursor=pointer]:
+            - /url: /dashboard/news
+          - link "Advisor" [ref=f2e108] [cursor=pointer]:
+            - /url: /dashboard/intelligence
+        - generic [ref=f2e113]:
+          - paragraph [ref=f2e114]: Manage
+          - link "Team" [ref=f2e115] [cursor=pointer]:
+            - /url: /dashboard/admin?view=team
+          - link "Integrations" [ref=f2e122] [cursor=pointer]:
+            - /url: /dashboard/settings?section=integrations
+          - link "Settings" [ref=f2e126] [cursor=pointer]:
+            - /url: /dashboard/settings
+      - generic [ref=f2e131]:
+        - generic [aria-hidden] [ref=f2e132]: VS
+        - generic [ref=f2e133]:
+          - strong [ref=f2e134]: Vikram Singh
+          - text: Farm manager
+        - button "Sign out" [ref=f2e136] [cursor=pointer]
+    - generic [ref=f2e140]:
+      - banner [ref=f2e141]:
+        - button "Search AgroOS and open commands" [ref=f2e142]:
+          - generic [ref=f2e146]: Search farms, crops, orders…
+          - generic [aria-hidden] [ref=f2e147]: ⌘ K
+        - generic [ref=f2e148]:
+          - generic [ref=f2e149]: Workspace online
+          - link "Open notifications" [ref=f2e151] [cursor=pointer]:
+            - /url: /dashboard/news
+      - main [ref=f2e156]:
+        - link "All modules" [ref=f2e157] [cursor=pointer]:
+          - /url: /dashboard/modules
+        - generic [ref=f2e160]:
+          - generic [ref=f2e161]:
+            - paragraph [ref=f2e162]: HYPERLOCAL
+            - heading "Weather & climate" [level=1] [ref=f2e163]
+            - paragraph [ref=f2e164]: Forecasts and crop-specific warnings translated into clear farm actions.
+          - link "Add record" [ref=f2e165] [cursor=pointer]:
+            - /url: "#records"
+        - generic [ref=f2e167]:
+          - article [ref=f2e168]:
+            - generic [ref=f2e169]: Now
+            - strong [ref=f2e170]: 27°C
+            - generic [ref=f2e171]: Feels like 29°
+          - article [ref=f2e172]:
+            - generic [ref=f2e173]: Rain chance
+            - strong [ref=f2e174]: 68%
+            - generic [ref=f2e175]: After 16:00
+          - article [ref=f2e176]:
+            - generic [ref=f2e177]: Spray window
+            - strong [ref=f2e178]: 2 hr
+            - generic [ref=f2e179]: Before noon
+        - generic [ref=f2e181]:
+          - generic [ref=f2e182]:
+            - generic [ref=f2e183]:
+              - paragraph [ref=f2e184]: LIVE WORKSPACE
+              - heading "Weather & climate records" [level=2] [ref=f2e185]
+            - button "Add record" [ref=f2e186] [cursor=pointer]
+          - paragraph [ref=f2e188]: Record archived.
+          - generic [ref=f2e189]:
+            - article [ref=f2e190]:
+              - generic [ref=f2e191]: ACTIVE
+              - generic [ref=f2e192]:
+                - strong [ref=f2e193]: QA rain plan updated
+                - generic [ref=f2e194]: Check rain window before irrigation.
+              - time [ref=f2e195]: 22/9/2026
+              - button "Edit QA rain plan updated" [ref=f2e196] [cursor=pointer]
+              - button "Archive QA rain plan updated" [ref=f2e200] [cursor=pointer]
+            - article [ref=f2e204]:
+              - generic [ref=f2e205]: COMPLETED
+              - generic [ref=f2e206]:
+                - strong [ref=f2e207]: Monsoon spray window — Block A
+                - generic [ref=f2e208]: Inspect wind and rain risk before the 10:00 spray round.
+              - time [ref=f2e209]: 14/9/2026
+              - button "Edit Monsoon spray window — Block A" [ref=f2e210] [cursor=pointer]
+              - button "Archive Monsoon spray window — Block A" [ref=f2e214] [cursor=pointer]
+        - generic [ref=f2e218]:
+          - article [ref=f2e219]:
+            - generic [ref=f2e221]:
+              - paragraph [ref=f2e222]: CAPABILITIES
+              - heading "Included workflows" [level=2] [ref=f2e223]
+            - generic [ref=f2e224]:
+              - generic [ref=f2e225]:
+                - generic [ref=f2e229]:
+                  - strong [ref=f2e230]: 14-day forecast
+                  - generic [ref=f2e231]: Configured for this organisation
+                - link "Open 14-day forecast" [ref=f2e232] [cursor=pointer]:
+                  - /url: "#records"
+              - generic [ref=f2e236]:
+                - generic [ref=f2e240]:
+                  - strong [ref=f2e241]: Rain alerts
+                  - generic [ref=f2e242]: Configured for this organisation
+                - link "Open Rain alerts" [ref=f2e243] [cursor=pointer]:
+                  - /url: "#records"
+              - generic [ref=f2e247]:
+                - generic [ref=f2e251]:
+                  - strong [ref=f2e252]: Frost warning
+                  - generic [ref=f2e253]: Configured for this organisation
+                - link "Open Frost warning" [ref=f2e254] [cursor=pointer]:
+                  - /url: "#records"
+              - generic [ref=f2e258]:
+                - generic [ref=f2e262]:
+                  - strong [ref=f2e263]: Crop advisory
+                  - generic [ref=f2e264]: Configured for this organisation
+                - link "Open Crop advisory" [ref=f2e265] [cursor=pointer]:
+                  - /url: "#records"
+              - generic [ref=f2e269]:
+                - generic [ref=f2e273]:
+                  - strong [ref=f2e274]: Spray window
+                  - generic [ref=f2e275]: Configured for this organisation
+                - link "Open Spray window" [ref=f2e276] [cursor=pointer]:
+                  - /url: "#records"
+              - generic [ref=f2e280]:
+                - generic [ref=f2e284]:
+                  - strong [ref=f2e285]: Climate history
+                  - generic [ref=f2e286]: Configured for this organisation
+                - link "Open Climate history" [ref=f2e287] [cursor=pointer]:
+                  - /url: "#records"
+          - article [ref=f2e291]:
+            - paragraph [ref=f2e292]: QUICK ACTIONS
+            - heading "Move work forward" [level=2] [ref=f2e293]
+            - link "View forecast" [ref=f2e294] [cursor=pointer]:
+              - /url: "#records"
+            - link "Set alert" [ref=f2e299] [cursor=pointer]:
+              - /url: "#records"
+            - link "Open crop advisory" [ref=f2e304] [cursor=pointer]:
+              - /url: "#records"
+            - generic [ref=f2e309]:
+              - strong [ref=f2e310]: Shared context
+              - paragraph [ref=f2e311]: Actions inherit your active organisation, farm, role and audit policy.
+  - button "Open Next.js Dev Tools" [ref=f2e317] [cursor=pointer]
+  - alert [ref=f2e321]
 ```

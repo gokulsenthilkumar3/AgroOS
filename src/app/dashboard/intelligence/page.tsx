@@ -1,7 +1,8 @@
 "use client";
 import { aiSuggestions } from "@/lib/data";
-import { Bot, Send, Sparkles } from "lucide-react";
+import { Bot, Send, X } from "lucide-react";
 import { useState } from "react";
+import { usePersistentState } from "@/lib/client-storage";
 
 const sampleChats = [
   {
@@ -27,8 +28,9 @@ const quickPrompts = [
 ];
 
 export default function IntelligencePage() {
-  const [messages, setMessages] = useState(sampleChats);
+  const [messages, setMessages] = usePersistentState("intelligence:conversation", sampleChats);
   const [input, setInput] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   function handleSend() {
     if (!input.trim()) return;
@@ -48,7 +50,7 @@ export default function IntelligencePage() {
           <h1>Farm Intelligence</h1>
           <p className="muted">Your AI advisor with full context of your farm — sensors, crops, markets, and weather.</p>
         </div>
-        <button className="button secondary">History</button>
+        <button className="button secondary" type="button" onClick={() => setHistoryOpen(true)}>Conversation history · {messages.length}</button>
       </header>
 
       <div className="module-workspace-grid">
@@ -68,7 +70,7 @@ export default function IntelligencePage() {
             </div>
             <div>
               <strong style={{ display: "block", fontSize: 14 }}>AgroOS AI Advisor</strong>
-              <span style={{ fontSize: 10, color: "rgba(255,255,255,0.55)" }}>Trained on your farm data · Powered by Gemini</span>
+              <span style={{ fontSize: 10, color: "rgba(255,255,255,0.75)" }}>Deterministic sandbox advisor · Advisory only</span>
             </div>
             <span
               style={{
@@ -79,7 +81,7 @@ export default function IntelligencePage() {
               }}
             >
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#6ee8a2", display: "inline-block" }} />
-              Live
+              Sandbox
             </span>
           </div>
 
@@ -194,23 +196,25 @@ export default function IntelligencePage() {
             </div>
             <div style={{ display: "grid", gap: 8 }}>
               {aiSuggestions.map((s, i) => (
-                <div
+                <button
                   key={i}
+                  type="button"
                   onClick={() => setInput(s.text.split(".")[0] + "?")}
                   style={{
                     display: "flex", gap: 10, padding: "10px 12px",
                     background: "var(--surface-1)", border: "1px solid var(--border)",
-                    borderRadius: "var(--r-lg)", cursor: "pointer", transition: "background 0.15s",
+                    borderRadius: "var(--r-lg)", cursor: "pointer", transition: "background 0.15s", textAlign: "left",
                   }}
                 >
                   <span style={{ fontSize: 18, flexShrink: 0 }}>{s.icon}</span>
                   <p style={{ margin: 0, fontSize: 11.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>{s.text}</p>
-                </div>
+                </button>
               ))}
             </div>
           </section>
         </div>
       </div>
+      {historyOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHistoryOpen(false); }}><section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="history-title"><div className="section-heading"><div><p className="eyebrow">Saved on this device</p><h2 id="history-title">Conversation history</h2></div><button className="icon-button" type="button" aria-label="Close history" onClick={() => setHistoryOpen(false)}><X size={18} /></button></div><p>{messages.length} messages are available in this sandbox conversation.</p><p className="muted">Production conversations are tenant-scoped and require a configured model provider. Sandbox responses do not perform autonomous medical, chemical, financial, or equipment actions.</p><div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="button primary" type="button" onClick={() => setHistoryOpen(false)}>Continue conversation</button><button className="button secondary" type="button" onClick={() => { setMessages(sampleChats.slice(0, 1)); setHistoryOpen(false); }}>Start a new conversation</button></div></section></div>}
     </>
   );
 }

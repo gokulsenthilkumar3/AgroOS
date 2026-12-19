@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/newsreader";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AgroOS — The Super App for Modern Agriculture",
-  description: "The world's most complete farming intelligence platform — from seed to sale, soil to shelf, farm to finance.",
+  title: "AgroOS — Farm operations, from field to market",
+  description: "One practical workspace for farms, production, commerce, storage, and agricultural services.",
   keywords: "farming, agriculture, hydroponics, IoT sensors, market prices, crop management, agri-tech",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const document = (
     <html lang="en" data-scroll-behavior="smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
       <body>{children}</body>
     </html>
   );

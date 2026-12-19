@@ -6,7 +6,8 @@
     "status": "ACTIVE",
     "organisationId": "org-hydrogrow",
     "id": "bee466d3-6d53-421c-8815-bf1e8c1f8ba1",
-    "updatedAt": "2026-09-22T16:40:18.968Z"
+    "updatedAt": "2026-09-22T16:40:18.968Z",
+    "version": 1
   },
   {
     "module": "weather",
@@ -15,6 +16,7 @@
     "status": "COMPLETED",
     "organisationId": "org-hydrogrow",
     "id": "c9c82b10-772f-4279-87b5-b285bfe44370",
-    "updatedAt": "2026-09-14T15:38:39.083Z"
+    "updatedAt": "2026-09-14T15:38:39.083Z",
+    "version": 1
   }
 ]
