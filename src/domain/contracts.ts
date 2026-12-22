@@ -11,7 +11,7 @@ export const apiProblemSchema = z.object({
   instance: z.string().optional(),
   code: z.string().regex(/^[A-Z0-9_]+$/),
   correlationId: z.string().uuid(),
-  errors: z.record(z.array(z.string())).optional(),
+  errors: z.record(z.string(), z.array(z.string())).optional(),
 });
 
 export type ApiProblem = z.infer<typeof apiProblemSchema>;
