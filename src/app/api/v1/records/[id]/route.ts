@@ -12,7 +12,7 @@ const input = z.object({
   title: z.string().trim().min(2).max(100),
   detail: z.string().trim().max(500),
   status: z.enum(["PLANNED", "ACTIVE", "COMPLETED"]),
-  metadata: z.record(z.string().trim().max(200)).optional(),
+  metadata: z.record(z.string(), z.string().trim().max(200)).optional(),
 });
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
